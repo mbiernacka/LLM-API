@@ -28,3 +28,19 @@ def test_analyze_endpoint_returns_correct_structure():
     
     # Since we know the input text is negative, we can assert that the sentiment is indeed negative
     assert data["sentiment"] == "negative"
+    
+def test_analyze_endpoint_handles_empty_text():
+    # 1. Prepare a payload with empty text
+    payload = {
+        "text": "   "  # Only spaces
+    }   
+    
+    # 2. Send a POST request to the /analyze endpoint with the payload
+    response = client.post("/analyze", json=payload)
+    
+    # 3. Assertions
+    # We EXPECT the server to block this and return a 400 Bad Request error
+    assert response.status_code == 400
+    
+    # We also check if the API returns our exact, polite error message
+    assert response.json()["detail"] == "Input text cannot be empty."
